@@ -10,30 +10,58 @@ import SwiftUI
 import StackCoordinator
 
 struct SettingView: View {
-    
+
     var coordinator = BaseCoordinator<SettingLink>()
-    
+
     @State private var isSoundOn = true
-    
+
+    private let contactEmail = "do83430208@gmail.com"
+    private var appVersion: String {
+        return Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+    }
+
     var body: some View {
-        VStack {
-            Toggle("소리 켜기/끄기", isOn: $isSoundOn)
-                .font(.system(size: 16, weight: .semibold))
-                .toggleStyle(SwitchToggleStyle(tint: .coffee))
-                .onChange(
-                    of: isSoundOn,
-                    initial: true
-                ) {
+        Form {
+            Section {
+                Toggle(isOn: $isSoundOn) {
+                    Label("소리 및 진동", systemImage: "speaker.wave.2")
+                }
+                .tint(.coffee)
+                .onChange(of: isSoundOn) {
                     UserDefaultsRepository.save(isSoundOn, forKey: .isSoundOn)
                 }
-            Spacer()
-            Button(action: { 
-                coordinator.sheet = .contactUsSheet
-            }) {
-                Text("문의하기")
+            } header: {
+                Text("타이머")
+            } footer: {
+                Text("시작·일시정지, 다음 단계, 추출 완료 시점에 알려드려요.")
+            }
+
+            Section("정보") {
+                if let mailURL = URL(string: "mailto:\(contactEmail)") {
+                    Link(destination: mailURL) {
+                        HStack {
+                            Label("문의하기", systemImage: "envelope")
+                            Spacer()
+                            Text(contactEmail)
+                                .font(.system(size: 14))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                HStack {
+                    Label("버전", systemImage: "info.circle")
+                    Spacer()
+                    Text(appVersion)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
-        .padding(.horizontal, PAGE_PADDING)
+        .font(.rounded(16))
+        .foregroundStyle(Color.strongCoffee)
+        .scrollContentBackground(.hidden)
+        .background(Color.cream)
+        .navigationTitle("설정")
+        .navigationBarTitleDisplayMode(.large)
         .customBackButton {
             coordinator.path.removeLast()
         }
@@ -45,19 +73,4 @@ struct SettingView: View {
 
 #Preview {
     SettingView()
-}
-
-struct ContactUsSheet: View {
-    var body: some View {
-        VStack {
-            HStack {
-                Text("문의")
-                    .font(.system(size: 14))
-                    .foregroundColor(.gray)
-                Text("do83430208@gmail.com")
-                    .font(.system(size: 14))
-                    .foregroundColor(.gray)
-            }
-        }
-    }
 }

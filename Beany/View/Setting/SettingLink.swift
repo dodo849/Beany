@@ -11,12 +11,7 @@ import SwiftUI
 import StackCoordinator
 
 enum SettingLink: LinkProtocol {
-    case contactUsSheet
-    
     func matchView() -> any View {
-        switch self {
-        case .contactUsSheet:
-            return ContactUsSheet()
-        }
+        return EmptyView()
     }
 }

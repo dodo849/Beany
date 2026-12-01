@@ -78,7 +78,8 @@ struct TimerReducer {
                 guard let selectedRecipeId = UUID(uuidString: selectedRecipeIdString)
                 else { return Effect<Action>.none }
                 
-                if state.recipe.id != selectedRecipeId {
+                // 선택된 레시피를 수정하고 돌아온 경우에도 총 시간·물 양을 다시 계산하도록 ready 상태면 다시 불러온다
+                if state.recipe.id != selectedRecipeId || state.timerState == .ready {
                     return .send(.changeRecipe(selectedId: selectedRecipeId))
                 }
                 
@@ -135,7 +136,9 @@ struct TimerReducer {
                     .last(where: { $0.order == state.recipe.steps.count - 1 }) ?? Step()
                 state.totalSeconds = lastStep.accumulatedSeconds ?? 0
                 state.totalWater = lastStep.accumulatedWater ?? 0
-                return .none
+                state.secondsElapsed = 0
+                state.timerState = .ready
+                return .cancel(id: CancelID.timer)
                 
             case .proceedToNextStep:
                 nextStepSoundHelper.play()

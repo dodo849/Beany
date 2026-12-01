@@ -16,6 +16,9 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
+        let titleColor = UIColor(named: "strongCoffee") ?? .label
+        UINavigationBar.appearance().largeTitleTextAttributes = [.foregroundColor: titleColor]
+        UINavigationBar.appearance().titleTextAttributes = [.foregroundColor: titleColor]
         return true
     }
 }

@@ -20,4 +20,8 @@ class TimeFormatHelper {
             return "\(minutes)분 \(remainingSeconds)초"
         }
     }
+
+    static func secondsToClockString(_ seconds: Int) -> String {
+        return String(format: "%d:%02d", seconds / 60, seconds % 60)
+    }
 }

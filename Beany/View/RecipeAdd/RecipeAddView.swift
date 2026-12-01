@@ -21,206 +21,209 @@ struct RecipeAddView: View {
     
     struct StepInputModel: Equatable {
         var name: String = ""
-        var seconds: String = "1"
-        var water: String = "1"
+        var seconds: String = "30"
+        var water: String = "40"
         var helpText: String = ""
     }
-    
+
     // MARK: Dependencies
     @Environment(\.modelContext) var context
     var coordinator: BaseCoordinator<RecipeLink> = BaseCoordinator<RecipeLink>()
     
     // MARK: State
     @State var recipe: RecipeInputModel
+    @State var toastMessage: String?
+
+    private typealias Limit = RecipeInputModel.Limit
     
     var body: some View {
         ScrollView {
-            VStack {
-                VStack {
-                    HStack {
-                        Image(systemName: "cup.and.saucer")
-                            .resizable()
-                            .aspectRatio(contentMode: .fit)
-                            .frame(width: 24, height: 20)
-                        Text("레시피 이름")
-                            .font(.system(size: 20, weight: .semibold, design: .rounded))
-                        Spacer()
-                    }
-                    TextField("레시피를 구분할 이름을 작성해주세요(선택)", text: $recipe.name)
-                        .font(.system(size: 20, weight: .semibold, design: .rounded))
+            VStack(alignment: .leading, spacing: 28) {
+                VStack(alignment: .leading, spacing: 10) {
+                    sectionTitle("레시피 이름")
+                    TextField("예: 에티오피아 라이트 로스팅", text: nameBinding)
+                        .font(.rounded(17, .medium))
+                        .padding(.horizontal, 16)
+                        .frame(height: 52)
+                        .background(Color.white, in: RoundedRectangle(cornerRadius: 14))
                 }
-                
-                Divider().padding(.vertical, 10)
-                
-                Text("추출 단계")
-                    .font(.system(size: 16, weight: .semibold, design: .rounded))
-                VStack {
-                    ForEach($recipe.steps.indices, id: \.self) { index in
-                        VStack {
-                            HStack {
-                                Image(systemName: "list.bullet")
-                                    .resizable()
-                                    .aspectRatio(contentMode: .fit)
-                                    .frame(width: 14, height: 14)
-                                TextField("순서 혹은 단계 이름을 입력해주세요(선택)", text: $recipe.steps[index].name)
-                            }
-                            Spacer()
-                            HStack(alignment: .center) {
-                                ZStack {
-                                    HStack {
-                                        Image(systemName: "clock")
-                                            .resizable()
-                                            .aspectRatio(contentMode: .fit)
-                                            .frame(width: 14, height: 14)
-                                        TextField("시간", text: Binding(
-                                            get: { self.recipe.steps[index].seconds },
-                                            set: { newValue in
-                                                if let value = Int(newValue), value < 1 {
-                                                    self.recipe.steps[index].seconds = "1"
-                                                } else {
-                                                    self.recipe.steps[index].seconds = newValue
-                                                }
-                                            }
-                                        ))
-                                        .keyboardType(.numberPad)
-                                        Text("초")
-                                            .font(.system(size: 16, weight: .medium, design: .rounded))
-                                    }
-                                }
-                                
-                                Divider()
-                                Image(systemName: "drop")
-                                    .resizable()
-                                    .aspectRatio(contentMode: .fit)
-                                    .frame(width: 16, height: 16)
-                                    .frame(maxWidth: 15)
-                                TextField("물 양", text: Binding(
-                                    get: { self.recipe.steps[index].water },
-                                    set: { newValue in
-                                        if let value = Int(newValue), value < 1 {
-                                            self.recipe.steps[index].water = "1"
-                                        } else {
-                                            self.recipe.steps[index].water = newValue
-                                        }
-                                    }
-                                ))
-                                .keyboardType(.numberPad)
-                                Text("ml")
-                                    .font(.system(size: 16, weight: .medium, design: .rounded))
-                            }
-                            HStack {
-                                Image(systemName: "doc")
-                                    .resizable()
-                                    .aspectRatio(contentMode: .fit)
-                                    .frame(width: 15, height: 15)
-                                TextField(
-                                    "추출 시 참고할 도움말을 작성해주세요(선택)",
-                                    text: $recipe.steps[index].helpText
-                                )
-                            }
-                            HStack {
-                                Button(action: { addStep(index) }) {
-                                    Text("추가 하기")
-                                        .font(.system(size: 16, weight: .semibold, design: .rounded))
-                                        .animation(.none, value: recipe.steps)
-                                }
-                                .padding(.vertical, 7)
-                                .padding(.horizontal, 15)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 100)
-                                        .stroke(style: StrokeStyle(lineWidth: 1))
-                                )
-                                .foregroundColor(.gray)
-                                
-                                if index != 0 {
-                                    Button(action: { removeStep(index) }) {
-                                        Text("삭제 하기")
-                                            .font(.system(size: 16, weight: .semibold, design: .rounded))
-                                            .animation(.none, value: recipe.steps)
-                                    }
-                                    .padding(.vertical, 7)
-                                    .padding(.horizontal, 15)
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 100)
-                                            .stroke(style: StrokeStyle(lineWidth: 1))
+
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .firstTextBaseline) {
+                        sectionTitle("추출 단계")
+                        Spacer()
+                        Text("총 \(TimeFormatHelper.secondsToTimeString(totalSeconds)) · \(totalWater)ml")
+                            .font(.rounded(14, .medium))
+                            .opacity(0.6)
+                    }
+                    ForEach(recipe.steps.indices, id: \.self) { index in
+                        stepCard(index)
+                    }
+                    Button(action: addStepAtEnd) {
+                        Label("단계 추가", systemImage: "plus")
+                            .font(.rounded(16, .semibold))
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 52)
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 14)
+                                    .stroke(
+                                        Color.strongCoffee.opacity(0.25),
+                                        style: StrokeStyle(lineWidth: 1.5, dash: [6])
                                     )
-                                    .foregroundColor(.gray)
-                                }
-                                
                             }
-                        }
-                        .padding()
-                        .background(.coffee.opacity(0.1))
-                        .cornerRadius(15)
                     }
                 }
             }
+            .padding(PAGE_PADDING)
         }
-        .padding(.horizontal, PAGE_PADDING)
         .frame(maxWidth: .infinity)
-        .foregroundColor(.strongCoffee)
+        .foregroundStyle(Color.strongCoffee)
+        .background(Color.cream)
         .scrollIndicators(.hidden)
+        .scrollDismissesKeyboard(.interactively)
         .addHideKeyboardGuesture()
+        .toast(message: $toastMessage)
+        .navigationTitle(recipe.id == nil ? "새 레시피" : "레시피 수정")
+        .navigationBarTitleDisplayMode(.inline)
         .customBackButton {
             coordinator.path.removeLast()
         }
         .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
+            ToolbarItem(placement: .topBarTrailing) {
                 Button(action: saveRecipe) {
                     Text("저장")
-                        .foregroundColor(.strongCoffee)
+                        .font(.rounded(16, .semibold))
+                        .foregroundStyle(Color.strongCoffee)
                 }
             }
         }
-        .toolbarBackground(Color.white, for: .navigationBar)
     }
-    
-    func addStep(_ index: Int) {
-        recipe.steps.insert(.init(), at: index + 1)
+
+    private var totalSeconds: Int {
+        return recipe.steps.reduce(0) { $0 + (Int($1.seconds) ?? 0) }
     }
-    
-    func removeStep(_ index: Int) {
-        recipe.steps.remove(at: index)
+
+    private var totalWater: Int {
+        return recipe.steps.reduce(0) { $0 + (Int($1.water) ?? 0) }
     }
-    
-    func saveRecipe() {
-        coordinator.path.removeLast()
-        if let recipeId = recipe.id {
-            let fetchPredicate = FetchDescriptor<Recipe>(
-                predicate: Recipe.findByIdPredicate(recipeId)
-            )
-            guard let exsistRecipe = try? context.fetch(fetchPredicate).first
-            else { return }
-            
-            exsistRecipe.name = recipe.name
-            exsistRecipe.steps.forEach { context.delete($0) }
-            exsistRecipe.setSteps(recipe.steps.enumerated()
-                .map { index, step in
-                    return Step(
-                        order: index,
-                        name: step.name,
-                        helpText: step.helpText,
-                        seconds: Int(step.seconds) ?? 1,
-                        water: Int(step.water) ?? 1
-                    )
+
+    private func stepCard(_ index: Int) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("\(index + 1)")
+                    .font(.rounded(13, .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 24, height: 24)
+                    .background(Color.coffee, in: Circle())
+                TextField("단계 이름 (예: 뜸들이기)", text: $recipe.steps[index].name)
+                    .font(.rounded(17, .semibold))
+                if recipe.steps.count > 1 {
+                    Button(action: { removeStep(index) }) {
+                        Image(systemName: "trash")
+                            .font(.system(size: 15))
+                            .frame(width: 36, height: 36)
+                            .foregroundStyle(Color.strongCoffee.opacity(0.4))
+                    }
+                    .accessibilityLabel("\(index + 1)단계 삭제")
                 }
-            )
-            try? context.save()
-        } else {
-            let newRecipe = Recipe(
-                name: recipe.name,
-                steps: recipe.steps.enumerated().map { index, step in
-                    return Step(
-                        order: index,
-                        name: step.name,
-                        helpText: step.helpText,
-                        seconds: Int(step.seconds) ?? 1,
-                        water: Int(step.water) ?? 1
-                    )
-                }
-            )
-            context.insert(newRecipe)
+            }
+
+            HStack(spacing: 10) {
+                numberField(
+                    "시간", unit: "초", systemImage: "clock",
+                    text: numberBinding(index, \.seconds, range: Limit.seconds, label: "시간", unit: "초")
+                )
+                numberField(
+                    "물 양", unit: "ml", systemImage: "drop",
+                    text: numberBinding(index, \.water, range: Limit.water, label: "물 양", unit: "ml")
+                )
+            }
+
+            TextField("추출할 때 참고할 메모 (선택)", text: $recipe.steps[index].helpText, axis: .vertical)
+                .font(.rounded(15))
+                .padding(12)
+                .background(Color.cream, in: RoundedRectangle(cornerRadius: 12))
         }
+        .padding(16)
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 20))
     }
-    
+
+    private var nameBinding: Binding<String> {
+        return Binding(
+            get: { recipe.name },
+            set: { newValue in
+                if newValue.count > Limit.maxNameLength {
+                    recipe.name = String(newValue.prefix(Limit.maxNameLength))
+                    toastMessage = "레시피 이름은 \(Limit.maxNameLength)자까지 입력할 수 있어요"
+                } else {
+                    recipe.name = newValue
+                }
+            }
+        )
+    }
+
+    /// 범위를 벗어난 값은 가장 가까운 한도로 바꾸고 토스트로 알린다.
+    /// 최솟값이 1인 이유: 0초 단계가 있으면 타이머의 물 속도 계산이 0으로 나누게 된다.
+    /// 빈 값은 입력 중일 수 있어 그대로 두고 저장할 때 검사한다.
+    private func numberBinding(
+        _ index: Int,
+        _ keyPath: WritableKeyPath<StepInputModel, String>,
+        range: ClosedRange<Int>,
+        label: String,
+        unit: String
+    ) -> Binding<String> {
+        return Binding(
+            get: { recipe.steps[index][keyPath: keyPath] },
+            set: { newValue in
+                let digits = newValue.filter(\.isNumber)
+                guard let value = Int(digits) else {
+                    recipe.steps[index][keyPath: keyPath] = digits
+                    return
+                }
+                if value < range.lowerBound {
+                    recipe.steps[index][keyPath: keyPath] = String(range.lowerBound)
+                    toastMessage = "\(label)은 \(range.lowerBound)\(unit)부터 입력할 수 있어요"
+                } else if value > range.upperBound {
+                    recipe.steps[index][keyPath: keyPath] = String(range.upperBound)
+                    toastMessage = "\(label)은 최대 \(range.upperBound)\(unit)까지 입력할 수 있어요"
+                } else {
+                    recipe.steps[index][keyPath: keyPath] = String(value)
+                }
+            }
+        )
+    }
+
+}
+
+private extension RecipeAddView {
+    func sectionTitle(_ title: String) -> some View {
+        Text(title)
+            .font(.rounded(15, .semibold))
+            .opacity(0.7)
+    }
+
+    func numberField(
+        _ title: String,
+        unit: String,
+        systemImage: String,
+        text: Binding<String>
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Label(title, systemImage: systemImage)
+                .font(.rounded(12, .medium))
+                .opacity(0.6)
+            HStack(spacing: 4) {
+                TextField("0", text: text)
+                    .font(.rounded(20, .semibold))
+                    .keyboardType(.numberPad)
+                    .monospacedDigit()
+                Text(unit)
+                    .font(.rounded(15, .medium))
+                    .opacity(0.6)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.cream, in: RoundedRectangle(cornerRadius: 12))
+    }
 }

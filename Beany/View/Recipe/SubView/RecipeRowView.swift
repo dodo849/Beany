@@ -7,169 +7,128 @@
 
 import SwiftUI
 
-import StackCoordinator
-
 struct RecipeRowView: View {
     let recipe: Recipe
-    
-    @Environment(\.modelContext) var context
-    @AppStorage("selectedRecipeId") 
-    var selectedRecipeId: String = UserDefaultsRepository.get(
-        forKey: .selectedRecipeId,
-        ""
-    )
+    let isSelected: Bool
+    let onSelect: () -> Void
+    let onEdit: () -> Void
+    let onDelete: () -> Void
 
-    var coordinator: BaseCoordinator<RecipeLink> = BaseCoordinator<RecipeLink>()
-    
-    @State var dragOffset: CGFloat = 0
-    private let dragStopOffset: CGFloat = 65
-    
+    @State private var isDeleteAlertPresented = false
+
+    private var sortedSteps: [Step] {
+        return recipe.steps.sorted(by: { $0.order < $1.order })
+    }
+
     var body: some View {
-        let lastStep = recipe.steps
-            .last(where: { $0.order == recipe.steps.count - 1 }) ?? Step()
-        VStack(spacing: 7) {
-            VStack {
-                Spacer().frame(minHeight: 15)
-                if !recipe.name.isEmpty {
-                    HStack {
-                        Text("\(recipe.name)")
-                            .font(.system(size: 16, weight: .semibold, design: .rounded))
-                        Spacer()
-                    }
+        let lastStep = sortedSteps.last ?? Step()
+
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 8) {
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 22))
+                    .foregroundStyle(isSelected ? Color.coffee : Color.strongCoffee.opacity(0.25))
+                Text(recipe.name.isEmpty ? "이름 없는 레시피" : recipe.name)
+                    .font(.rounded(17, .semibold))
+                    .lineLimit(1)
+                if recipe.author == .admin {
+                    Text(recipe.author.description)
+                        .font(.rounded(12, .semibold))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Color.coffee.opacity(0.12), in: Capsule())
                 }
-                
-                HStack {
-                    Group {
-                        Text("\(recipe.author.description)")
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 4)
-                            .background(.gray.opacity(0.2))
-                            .cornerRadius(5)
-                        Text("소요시간 \(TimeFormatHelper.secondsToTimeString(lastStep.accumulatedSeconds ?? 0))")
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 4)
-                            .background(.coffee.opacity(0.1))
-                            .cornerRadius(5)
-                        Text("추출량 \(lastStep.accumulatedWater ?? 0)ml")
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 4)
-                            .background(.blue.opacity(0.1))
-                            .cornerRadius(5)
+                Spacer()
+                if recipe.author != .admin {
+                    Menu {
+                        menuItems
+                    } label: {
+                        Image(systemName: "ellipsis")
+                            .font(.system(size: 17, weight: .semibold))
+                            .frame(width: 44, height: 32)
                     }
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
-                    .cornerRadius(5)
-                    Spacer()
+                    .accessibilityLabel("레시피 관리")
                 }
             }
-            .padding(.horizontal, PAGE_PADDING)
-            
-            ZStack {
-                HStack {
-                    Image(systemName: "pencil.circle")
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .frame(width: 25, height: 25)
-                        .padding(.leading, 20 + PAGE_PADDING)
-                        .foregroundColor(.strongCoffee)
-                        .onTapGesture {
-                            coordinator.push(.recipeAddView(recipe))
-                        }
-                    Spacer()
-                    Image(systemName: "minus.circle")
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .frame(width: 25, height: 25)
-                        .padding(.trailing, 20 + PAGE_PADDING)
-                        .foregroundColor(.red)
-                        .onTapGesture {
-                            AlertHelper.showAlert(
-                                title: "삭제하시겠습니까?",
-                                message: "삭제후엔 되돌릴 수 없습니다",
-                                action: UIAlertAction(title: "예", style: .default) { _ in
-                                    if isSelectedRecipe() {
-                                        setSelectedRecipeByDefault()
-                                    }
-                                    context.delete(recipe)
-                                })
-                        }
-                }
-                HStack(spacing: 10) {
-                    VStack {
-                        Image(systemName: "clock.fill")
-                            .resizable()
-                            .aspectRatio(contentMode: .fit)
-                            .frame(width: 14, height: 14)
-                        Image(systemName: "drop.fill")
-                            .resizable()
-                            .aspectRatio(contentMode: .fit)
-                            .frame(width: 16, height: 16)
-                    }
-                    ForEach(
-                        Array(recipe.steps.sorted(by: {$0.order < $1.order}).enumerated()),
-                        id: \.element.id) { index, step in
-                            VStack(spacing: 4) {
-                                Text("\(step.seconds)초")
-                                    .font(.system(size: 16, weight: .semibold, design: .rounded))
-                                Text("\(step.water)ml")
-                            }
-                            if index != recipe.steps.count - 1 {
-                                Text(":")
-                            }
-                        }
-                    Spacer()
-                }
-                .frame(maxWidth: .infinity)
-                .padding()
-                .padding(.horizontal, 10)
-                .background(.white)
-                .overlay {
-                    isSelectedRecipe()
-                    ? RoundedRectangle(cornerRadius: 20)
-                        .stroke(lineWidth: 2)
-                    : nil
-                }
-                .cornerRadius(20)
-                .padding(.horizontal, PAGE_PADDING)
-                .offset(x: dragOffset, y: 0)
-                .gesture(
-                    DragGesture()
-                        .onChanged { gesture in
-                            if recipe.author != .admin {
-                                dragOffset = gesture.translation.width
-                            }
-                        }
-                        .onEnded { gesture in
-                            if recipe.author != .admin {
-                                if gesture.translation.width < -dragStopOffset {
-                                    dragOffset = -dragStopOffset
-                                } else if gesture.translation.width > dragStopOffset {
-                                    dragOffset = dragStopOffset
-                                } else {
-                                    dragOffset = 0
-                                }
-                            }
-                        }
-                )
-                .animation(.bouncy(duration: 0.5), value: dragOffset)
+
+            Text("\(sortedSteps.count)단계 · "
+                 + "\(TimeFormatHelper.secondsToTimeString(lastStep.accumulatedSeconds ?? 0)) · "
+                 + "\(lastStep.accumulatedWater ?? 0)ml")
+                .font(.rounded(14, .medium))
+                .foregroundStyle(Color.strongCoffee.opacity(0.6))
+
+            StepRatioBar(steps: sortedSteps)
+        }
+        .padding(16)
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 20))
+        .overlay {
+            RoundedRectangle(cornerRadius: 20)
+                .stroke(isSelected ? Color.coffee : .clear, lineWidth: 2)
+        }
+        .contentShape(RoundedRectangle(cornerRadius: 20))
+        .onTapGesture(perform: onSelect)
+        .contextMenu {
+            if recipe.author != .admin {
+                menuItems
             }
         }
-        .onAppear {
-            dragOffset = 0
+        .alert("레시피를 삭제할까요?", isPresented: $isDeleteAlertPresented) {
+            Button("삭제", role: .destructive, action: onDelete)
+            Button("취소", role: .cancel) {}
+        } message: {
+            Text("삭제한 레시피는 되돌릴 수 없습니다.")
         }
     }
-    
-    func isSelectedRecipe() -> Bool {
-        return selectedRecipeId == recipe.id.uuidString
+
+    @ViewBuilder
+    private var menuItems: some View {
+        Button(action: onEdit) {
+            Label("수정", systemImage: "pencil")
+        }
+        Button(role: .destructive, action: { isDeleteAlertPresented = true }) {
+            Label("삭제", systemImage: "trash")
+        }
     }
-    
-    @MainActor func setSelectedRecipeByDefault() {
-        UserDefaultsRepository.save(
-            FirstInstallAction.shared.defaultRecipeId.uuidString,
-            forKey: .selectedRecipeId
-        )
+}
+
+/// 단계별 추출 시간을 비율 막대로, 각 단계의 물 양을 그 아래에 표시한다.
+private struct StepRatioBar: View {
+    let steps: [Step]
+
+    var body: some View {
+        let totalSeconds = max(steps.reduce(0) { $0 + $1.seconds }, 1)
+
+        GeometryReader { proxy in
+            let spacing: CGFloat = 4
+            let availableWidth = proxy.size.width - spacing * CGFloat(max(steps.count - 1, 0))
+
+            HStack(alignment: .top, spacing: spacing) {
+                ForEach(Array(steps.enumerated()), id: \.element.id) { index, step in
+                    VStack(alignment: .leading, spacing: 6) {
+                        Capsule()
+                            .fill(Color.coffee.opacity(0.35 + 0.65 * Double(index + 1) / Double(steps.count)))
+                            .frame(height: 6)
+                        Text("\(step.seconds)초")
+                            .font(.rounded(12, .semibold))
+                        Text("\(step.water)ml")
+                            .font(.rounded(12))
+                            .opacity(0.6)
+                    }
+                    .lineLimit(1)
+                    .frame(
+                        width: availableWidth * CGFloat(step.seconds) / CGFloat(totalSeconds),
+                        alignment: .leading
+                    )
+                }
+            }
+        }
+        .frame(height: 44)
+        .foregroundStyle(Color.strongCoffee)
     }
 }
 
 #Preview {
-    RecipeRowView(recipe: sampleRecipe)
+    RecipeRowView(recipe: sampleRecipe, isSelected: true, onSelect: {}, onEdit: {}, onDelete: {})
+        .padding()
+        .background(Color.cream)
 }
