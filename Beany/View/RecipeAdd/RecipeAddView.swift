@@ -74,7 +74,7 @@ struct RecipeAddView: View {
                     }
                 }
 
-                if let loadedAd = NativeAdStore.shared.loadedAd {
+                if let loadedAd = NativeAdStore.recipeEdit.loadedAd {
                     NativeAdCard(nativeAd: loadedAd)
                         .frame(height: NativeAdCard.height)
                 }
@@ -89,7 +89,7 @@ struct RecipeAddView: View {
         .addHideKeyboardGuesture()
         .toast(message: $toastMessage)
         .task(id: AdConsent.shared.canShowAds) {
-            NativeAdStore.shared.load()
+            NativeAdStore.recipeEdit.load()
         }
         .navigationTitle(recipe.id == nil ? "새 레시피" : "레시피 수정")
         .navigationBarTitleDisplayMode(.inline)

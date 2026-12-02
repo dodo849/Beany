@@ -20,6 +20,7 @@
 		BC6D847C2BE7720F00C103E9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BC6D847B2BE7720F00C103E9 /* Assets.xcassets */; };
 		BC6D847F2BE7720F00C103E9 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BC6D847E2BE7720F00C103E9 /* Preview Assets.xcassets */; };
 		BC6D84A22BE7732600C103E9 /* TimerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC6D84A12BE7732600C103E9 /* TimerView.swift */; };
+		BCA1B2C32D0E001600A1B2C3 /* TimerView+Bottom.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCA1B2C32D0E001500A1B2C3 /* TimerView+Bottom.swift */; };
 		BC6D84A62BE776B100C103E9 /* TimerReducer.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC6D84A52BE776B100C103E9 /* TimerReducer.swift */; };
 		BC7F6B7C2BFB710E001919DC /* TestWave.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC7F6B7B2BFB710E001919DC /* TestWave.swift */; };
 		BC7F6B7E2BFB8BC5001919DC /* BeanyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC7F6B7D2BFB8BC5001919DC /* BeanyApp.swift */; };
@@ -66,6 +67,7 @@
 		BC6D847B2BE7720F00C103E9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		BC6D847E2BE7720F00C103E9 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		BC6D84A12BE7732600C103E9 /* TimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerView.swift; sourceTree = "<group>"; };
+		BCA1B2C32D0E001500A1B2C3 /* TimerView+Bottom.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TimerView+Bottom.swift"; sourceTree = "<group>"; };
 		BC6D84A52BE776B100C103E9 /* TimerReducer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerReducer.swift; sourceTree = "<group>"; };
 		BC7F6B7B2BFB710E001919DC /* TestWave.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestWave.swift; sourceTree = "<group>"; };
 		BC7F6B7D2BFB8BC5001919DC /* BeanyApp.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = BeanyApp.swift; path = Beany/BeanyApp.swift; sourceTree = SOURCE_ROOT; };
@@ -154,6 +156,7 @@
 			children = (
 				BC83D00A2BE8894000B2DB6F /* SubView */,
 				BC6D84A12BE7732600C103E9 /* TimerView.swift */,
+				BCA1B2C32D0E001500A1B2C3 /* TimerView+Bottom.swift */,
 				BC6D84A52BE776B100C103E9 /* TimerReducer.swift */,
 				BC83D0172BE8941200B2DB6F /* TimerBuilder.swift */,
 				BC83D0192BE8942600B2DB6F /* TimerLink.swift */,
@@ -409,6 +412,7 @@
 				BC8E1C922BEB5CD5008AC5C4 /* RecipeAddBuilder.swift in Sources */,
 				BC83D02B2BE8C5B500B2DB6F /* BackButton+Extension.swift in Sources */,
 				BC6D84A22BE7732600C103E9 /* TimerView.swift in Sources */,
+				BCA1B2C32D0E001600A1B2C3 /* TimerView+Bottom.swift in Sources */,
 				BCD216992BFBA9D200D4EB44 /* RecipeRowView.swift in Sources */,
 				BC0C7CFA2C049C5E00DBE456 /* SettingLink.swift in Sources */,
 				BC0C7CF82C049C5700DBE456 /* SettingBuilder.swift in Sources */,

@@ -13,8 +13,10 @@ enum AdUnit {
     // 개발 중에 실제 광고를 보거나 누르면 AdMob 정책 위반이라 Debug에서는 Google 공식 테스트 ID를 쓴다
     #if DEBUG
     static let recipeEditNative = "ca-app-pub-3940256099942544/3986624511"
+    static let timerReadyNative = "ca-app-pub-3940256099942544/3986624511"
     #else
     static let recipeEditNative = "ca-app-pub-4841616732443181/7788533559"
+    static let timerReadyNative = "ca-app-pub-4841616732443181/8934094260"
     #endif
 }
 
@@ -50,17 +52,25 @@ final class AdConsent {
     }
 }
 
-/// 레시피 편집 화면의 네이티브 광고를 앱 실행마다 한 번 불러온다. 못 받으면 광고 자리를 비워 둔다.
+/// 광고 자리마다 네이티브 광고를 앱 실행마다 한 번 불러온다. 못 받으면 광고 자리를 비워 둔다.
+/// 한 광고 객체를 두 화면에 동시에 붙이면 노출이 잘못 기록되므로 자리마다 인스턴스를 따로 둔다.
 @MainActor @Observable
 final class NativeAdStore: NSObject, NativeAdLoaderDelegate {
-    static let shared = NativeAdStore()
+    static let recipeEdit = NativeAdStore(adUnitID: AdUnit.recipeEditNative)
+    static let timerReady = NativeAdStore(adUnitID: AdUnit.timerReadyNative)
+
     private(set) var loadedAd: NativeAd?
+    @ObservationIgnored private let adUnitID: String
     @ObservationIgnored private var loader: AdLoader?
+
+    private init(adUnitID: String) {
+        self.adUnitID = adUnitID
+    }
 
     func load() {
         guard loader == nil, AdConsent.shared.canShowAds else { return }
         let loader = AdLoader(
-            adUnitID: AdUnit.recipeEditNative,
+            adUnitID: adUnitID,
             rootViewController: nil,
             adTypes: [.native],
             options: nil

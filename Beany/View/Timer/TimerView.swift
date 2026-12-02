@@ -16,6 +16,7 @@ struct TimerView: View {
     var coordinator: BaseCoordinator<TimerLink>
 
     @Bindable var store: StoreOf<TimerReducer>
+    @State var isReadyAdVisible = false
 
     private var currentWater: CGFloat {
         // 레시피 로드 전 빈 Step은 seconds가 0이라 0으로 나누지 않도록 막는다
@@ -76,6 +77,18 @@ struct TimerView: View {
         .onChange(of: store.timerState) {
             UIApplication.shared.isIdleTimerDisabled = store.timerState == .active
         }
+        .task(id: AdConsent.shared.canShowAds) {
+            NativeAdStore.timerReady.load()
+        }
+        .task(id: store.timerState) {
+            guard store.timerState == .ready else {
+                withAnimation(.easeIn(duration: 0.3)) { isReadyAdVisible = false }
+                return
+            }
+            // 화면이 뜨자마자 시작하려고 탭한 손가락에 광고가 눌리지 않도록 조금 늦게 띄운다
+            try? await Task.sleep(for: .seconds(0.8))
+            withAnimation(.easeOut(duration: 0.4)) { isReadyAdVisible = true }
+        }
         .animation(.easeInOut(duration: 0.25), value: store.timerState)
     }
 
@@ -90,6 +103,7 @@ struct TimerView: View {
             Spacer()
             clock(primary: primary)
             Spacer()
+            readyAdSlot(inverted: inverted)
             bottom(inverted: inverted)
                 .padding(.bottom, 24)
         }
@@ -180,49 +194,6 @@ struct TimerView: View {
                 Label("총 \(store.totalWater)ml", systemImage: "drop.fill")
                     .font(.rounded(17, .semibold))
             }
-        }
-    }
-
-    @ViewBuilder
-    private func bottom(inverted: Bool) -> some View {
-        let filled = CapsuleButtonStyle(
-            foreground: inverted ? .coffee : .white,
-            background: inverted ? .white : .strongCoffee
-        )
-        let outlined = CapsuleButtonStyle(
-            foreground: inverted ? .white : .strongCoffee,
-            background: (inverted ? Color.white : Color.strongCoffee).opacity(0.12)
-        )
-
-        switch store.timerState {
-        case .ready:
-            Label("화면을 탭하면 시작합니다", systemImage: "hand.tap")
-                .font(.rounded(17, .semibold))
-                .frame(height: 52)
-        case .active:
-            Text("화면을 탭하면 일시정지합니다")
-                .font(.rounded(14))
-                .opacity(0.6)
-                .frame(height: 52)
-        case .paused:
-            HStack(spacing: 12) {
-                Button(action: { store.send(.resetTimer) }) {
-                    Label("처음부터", systemImage: "arrow.counterclockwise")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(outlined)
-                Button(action: { store.send(.startTimer) }) {
-                    Label("계속하기", systemImage: "play.fill")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(filled)
-            }
-        case .complete:
-            Button(action: { store.send(.resetTimer) }) {
-                Label("다시 추출하기", systemImage: "arrow.counterclockwise")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(filled)
         }
     }
 }
