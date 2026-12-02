@@ -103,9 +103,11 @@ struct TimerView: View {
             Spacer()
             clock(primary: primary)
             Spacer()
-            readyAdSlot(inverted: inverted)
-            bottom(inverted: inverted)
-                .padding(.bottom, 24)
+            VStack(spacing: 0) {
+                bottom(inverted: inverted)
+                readyAdSlot(inverted: inverted)
+            }
+            .padding(.bottom, 24)
         }
         .padding(.horizontal, PAGE_PADDING)
         .foregroundStyle(primary)

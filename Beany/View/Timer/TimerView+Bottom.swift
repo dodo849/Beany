@@ -26,7 +26,7 @@ extension TimerView {
             .contentShape(Rectangle())
             .onTapGesture {}
             .padding(-16)
-            .padding(.bottom, 20)
+            .padding(.top, 8)
             .transition(.move(edge: .bottom).combined(with: .opacity))
         }
     }
