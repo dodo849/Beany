@@ -73,6 +73,11 @@ struct RecipeAddView: View {
                             }
                     }
                 }
+
+                if let loadedAd = NativeAdStore.shared.loadedAd {
+                    NativeAdCard(nativeAd: loadedAd)
+                        .frame(height: NativeAdCard.height)
+                }
             }
             .padding(PAGE_PADDING)
         }
@@ -83,6 +88,9 @@ struct RecipeAddView: View {
         .scrollDismissesKeyboard(.interactively)
         .addHideKeyboardGuesture()
         .toast(message: $toastMessage)
+        .task(id: AdConsent.shared.canShowAds) {
+            NativeAdStore.shared.load()
+        }
         .navigationTitle(recipe.id == nil ? "새 레시피" : "레시피 수정")
         .navigationBarTitleDisplayMode(.inline)
         .customBackButton {

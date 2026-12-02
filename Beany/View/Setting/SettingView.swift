@@ -48,6 +48,11 @@ struct SettingView: View {
                         }
                     }
                 }
+                if AdConsent.shared.needsPrivacyOptions {
+                    Button(action: { Task { await AdConsent.shared.presentPrivacyOptions() } }) {
+                        Label("광고 개인정보 설정", systemImage: "hand.raised")
+                    }
+                }
                 HStack {
                     Label("버전", systemImage: "info.circle")
                     Spacer()

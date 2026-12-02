@@ -54,6 +54,9 @@ struct BeanyApp: App {
             .onAppear {
                 FirstInstallAction.shared.execute()
             }
+            .task {
+                await AdConsent.shared.start()
+            }
         }
         .modelContainer(sharedModelContainer)
     }
