@@ -36,6 +36,12 @@ struct RecipeView: View {
                 if !recipes.contains(where: { $0.author == .user }) {
                     addRecipeHint
                 }
+
+                if let loadedAd = NativeAdStore.recipeList.loadedAd {
+                    let cardWidth = UIScreen.main.bounds.width - PAGE_PADDING * 2
+                    NativeAdMediaCard(nativeAd: loadedAd)
+                        .frame(height: NativeAdMediaCard.height(forWidth: cardWidth))
+                }
             }
             .padding(PAGE_PADDING)
         }
@@ -55,6 +61,9 @@ struct RecipeView: View {
         }
         .customBackButton {
             coordinator.path.removeLast()
+        }
+        .task(id: AdConsent.shared.canShowAds) {
+            NativeAdStore.recipeList.load()
         }
     }
 

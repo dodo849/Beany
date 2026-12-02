@@ -50,6 +50,7 @@
 		BCE436CF2BEA9C340029A463 /* CommonConstant.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCE436CE2BEA9C340029A463 /* CommonConstant.swift */; };
 		BCE436D12BEA9DED0029A463 /* AlertHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCE436D02BEA9DEC0029A463 /* AlertHelper.swift */; };
 		BCA1B2C32D0E001400A1B2C3 /* Ads.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCA1B2C32D0E001300A1B2C3 /* Ads.swift */; };
+		BCA1B2C32D0E001800A1B2C3 /* NativeAdMediaCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCA1B2C32D0E001700A1B2C3 /* NativeAdMediaCard.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -94,6 +95,7 @@
 		BCE436CE2BEA9C340029A463 /* CommonConstant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommonConstant.swift; sourceTree = "<group>"; };
 		BCE436D02BEA9DEC0029A463 /* AlertHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertHelper.swift; sourceTree = "<group>"; };
 		BCA1B2C32D0E001300A1B2C3 /* Ads.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ads.swift; sourceTree = "<group>"; };
+		BCA1B2C32D0E001700A1B2C3 /* NativeAdMediaCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAdMediaCard.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -179,6 +181,7 @@
 				BC1D215B2BEA1D1200D0DD1B /* TimeFormatHelper.swift */,
 				BCE436D02BEA9DEC0029A463 /* AlertHelper.swift */,
 				BCA1B2C32D0E001300A1B2C3 /* Ads.swift */,
+				BCA1B2C32D0E001700A1B2C3 /* NativeAdMediaCard.swift */,
 			);
 			path = Helper;
 			sourceTree = "<group>";
@@ -396,6 +399,7 @@
 				BCD2169B2BFBA9D200D4EB44 /* RecipeBuilder.swift in Sources */,
 				BCE436D12BEA9DED0029A463 /* AlertHelper.swift in Sources */,
 				BCA1B2C32D0E001400A1B2C3 /* Ads.swift in Sources */,
+				BCA1B2C32D0E001800A1B2C3 /* NativeAdMediaCard.swift in Sources */,
 				BC83D0092BE7FF3500B2DB6F /* SoundHelper.swift in Sources */,
 				BC83D00C2BE8894D00B2DB6F /* WaveView.swift in Sources */,
 				BC83D0182BE8941200B2DB6F /* TimerBuilder.swift in Sources */,

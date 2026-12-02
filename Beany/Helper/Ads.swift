@@ -12,10 +12,10 @@ import UserMessagingPlatform
 enum AdUnit {
     // 개발 중에 실제 광고를 보거나 누르면 AdMob 정책 위반이라 Debug에서는 Google 공식 테스트 ID를 쓴다
     #if DEBUG
-    static let recipeEditNative = "ca-app-pub-3940256099942544/3986624511"
+    static let recipeListNative = "ca-app-pub-3940256099942544/3986624511"
     static let timerReadyNative = "ca-app-pub-3940256099942544/3986624511"
     #else
-    static let recipeEditNative = "ca-app-pub-4841616732443181/7788533559"
+    static let recipeListNative = "ca-app-pub-4841616732443181/3606580112"
     static let timerReadyNative = "ca-app-pub-4841616732443181/8934094260"
     #endif
 }
@@ -56,7 +56,7 @@ final class AdConsent {
 /// 한 광고 객체를 두 화면에 동시에 붙이면 노출이 잘못 기록되므로 자리마다 인스턴스를 따로 둔다.
 @MainActor @Observable
 final class NativeAdStore: NSObject, NativeAdLoaderDelegate {
-    static let recipeEdit = NativeAdStore(adUnitID: AdUnit.recipeEditNative)
+    static let recipeList = NativeAdStore(adUnitID: AdUnit.recipeListNative)
     static let timerReady = NativeAdStore(adUnitID: AdUnit.timerReadyNative)
 
     private(set) var loadedAd: NativeAd?
@@ -104,7 +104,7 @@ final class NativeAdCardView: NativeAdView {
     private let body = UILabel()
     private let callToAction = UIButton(configuration: .filled())
 
-    private static func rounded(_ size: CGFloat, _ weight: UIFont.Weight) -> UIFont {
+    static func rounded(_ size: CGFloat, _ weight: UIFont.Weight) -> UIFont {
         let font = UIFont.systemFont(ofSize: size, weight: weight)
         guard let descriptor = font.fontDescriptor.withDesign(.rounded) else { return font }
         return UIFont(descriptor: descriptor, size: size)
